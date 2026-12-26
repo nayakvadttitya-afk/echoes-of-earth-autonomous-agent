@@ -1,19 +1,26 @@
-import { Firestore } from "firebase-admin/firestore";
-import { initializeApp, getApps } from "firebase-admin/app";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import type { EpisodeDraft } from "./episode.js";
 
-function getDb(): Firestore {
-  if (!getApps().length) initializeApp();
-  return new Firestore();
+function getDb() {
+  if (!getApps().length) {
+    initializeApp();
+  }
+
+  return getFirestore();
 }
 
-export async function saveEpisodeDraft(episode: EpisodeDraft): Promise<string> {
-  const db = getDb();
-  const ref = await db.collection("episodeDrafts").add({
-    ...episode,
-    status: "draft",
-    approvalRequired: true,
-    createdAt: new Date()
-  });
+export async function saveEpisodeDraft(
+  episode: EpisodeDraft
+): Promise<string> {
+  const ref = await getDb()
+    .collection("episodeDrafts")
+    .add({
+      ...episode,
+      status: "draft",
+      approvalRequired: true,
+      createdAt: new Date()
+    });
+
   return ref.id;
 }
